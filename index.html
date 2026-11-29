@@ -27,10 +27,10 @@
   --disp:'Dela Gothic One',sans-serif;
 }
 html{background:var(--night);touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{min-height:100%;color:var(--paper);
+html,body{height:100%;color:var(--paper);
   font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Sans','Yu Gothic',sans-serif;-webkit-tap-highlight-color:transparent;
   word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
-body{min-height:100svh;overflow-x:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{overflow-x:hidden;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,canvas{touch-action:manipulation}
 button{font-family:inherit;color:inherit;font-size:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -57,7 +57,7 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
 @keyframes cheer{to{transform:translateY(-6px)}}
 
 /* ---------- 共通 */
-.view{height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 16px max(24px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 16px));gap:16px}
+.view{height:100%;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:max(64px,calc(env(safe-area-inset-top) + 56px)) 16px max(24px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 16px));gap:16px}
 .wrap{width:min(540px,100%);display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.8vh,16px);min-height:0;max-height:100%}
 .view:not([hidden]) .wrap{animation:enter .35s cubic-bezier(.2,.8,.2,1) both}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -113,7 +113,7 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
 @keyframes spin{0%{transform:translateY(-6px);opacity:.4}50%{opacity:1}100%{transform:translateY(6px);opacity:.4}}
 
 /* ---------- ぬり画面（キャンバスを最大に。道具は下の1行、選ぶ時だけ開く） */
-#vPaint{padding:max(52px,calc(env(safe-area-inset-top) + 48px)) 8px max(8px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 6px));gap:6px;height:100svh;min-height:0}
+#vPaint{padding:max(52px,calc(env(safe-area-inset-top) + 48px)) 8px max(8px,calc(calc(env(safe-area-inset-bottom) + var(--inapp-bot,0px)) + 6px));gap:6px;min-height:0}
 .pGrid{width:100%;max-width:1100px;flex:1;min-height:0;display:grid;gap:6px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "canvas" "parts" "tbar"}
 .pLeft,.pSide{display:contents}
 .pHead{grid-area:head;display:flex;align-items:center;gap:4px 8px;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -439,7 +439,7 @@ html.tm-adlift #result .btn{min-height:34px}
 <script src="sfx.js?v=12"></script>
 <script src="sound.js?v=11"></script>
 <script src="data.js?v=12"></script>
-<script src="game.js?v=13"></script>
+<script src="game.js?v=14"></script>
 <script src="support.js?v=7" data-ja="トマト" data-en="a tomato"></script>
 </body>
 </html>
