@@ -80,6 +80,8 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
 /* 右上の小ボタン */
 #corner{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:50;display:flex;gap:8px}
 #corner button{height:40px;min-width:44px;padding:0 12px;border-radius:12px;border:0;background:rgba(26,11,36,.7);box-shadow:inset 0 0 0 2px rgba(255,246,238,.3);font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#bHome{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:50;width:44px;height:40px;padding:0;border-radius:12px;border:0;background:rgba(26,11,36,.7);box-shadow:inset 0 0 0 2px rgba(255,246,238,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit}
+#bHome svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #corner svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---------- タイトル */
@@ -383,12 +385,13 @@ html.tm-adlift #result .btn{min-height:34px}
   <div id="totalBox"><div class="t1" data-t="total"></div><div class="t2" id="totalNum">0</div></div>
   <div id="judges" class="off"></div>
   <div id="result" hidden>
+    <button id="bHome" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
     <div class="wrap">
       <div class="stamp" id="rStamp"></div>
       <div class="resTotal"><span data-t="total"></span><b id="rTotal"></b><span>/ 40</span></div>
       <div class="cmts" id="rCmts"></div>
       <div class="row" id="rowA"><button class="btn pink" id="bAgain" type="button" data-t="again"></button></div>
-      <div class="row" id="rowB"><button class="btn gold" id="bNext" type="button" data-t="next"></button><button class="btn ghost" id="bSave" type="button" data-t="save"></button><button class="btn ghost" id="bTitle" type="button" data-t="toTitle"></button></div>
+      <div class="row" id="rowB"><button class="btn gold" id="bNext" type="button" data-t="next"></button></div>
     </div>
   </div>
 </main>
@@ -429,8 +432,8 @@ html.tm-adlift #result .btn{min-height:34px}
 </script>
 <script src="sfx.js?v=12"></script>
 <script src="sound.js?v=11"></script>
-<script src="data.js?v=11"></script>
-<script src="game.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script src="game.js?v=12"></script>
 <script src="support.js?v=7" data-ja="トマト" data-en="a tomato"></script>
 </body>
 </html>

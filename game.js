@@ -282,6 +282,7 @@ function applyLang() {
     if (k === 'title') { el.innerHTML = S.lang === 'ja' ? 'ぬりぬり<b>ランウェイ</b>' : 'Paint <b>Runway</b>'; continue }
     el.textContent = T(k)
   }
+  $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   document.title = T('title')
   $('#langTxt').textContent = T('lang')
   $('#howList').innerHTML = T('howList').map(s => `<li>${s}</li>`).join('')
@@ -843,8 +844,7 @@ function boot() {
   on('#bSkip', skipShow)
   on('#bAgain', () => { Snd.sfx('tap'); startPaint(true) })
   on('#bNext', () => { Snd.sfx('tap'); rollTheme(); go('vTheme'); showTheme(true) })
-  on('#bSave', () => saveImage())
-  on('#bTitle', () => { Snd.sfx('tap'); go('vTitle') })
+  on('#bHome', () => { Snd.sfx('tap'); go('vTitle') })
   on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('nr.lang', S.lang) } catch (e) {} applyLang(); if (!$('#tut').hidden) drawTut() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.muted; try { localStorage.setItem('nr.mute', Snd.muted ? '1' : '0') } catch (e) {} })
   window.addEventListener('resize', () => { layoutPaint(); if (!$('#vShow').hidden) resizeShow() })
