@@ -283,6 +283,7 @@ function applyLang() {
     el.textContent = T(k)
   }
   $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
+  $('#bHow').setAttribute('aria-label', S.lang === 'ja' ? '遊び方' : 'How to play')
   document.title = T('title')
   $('#langTxt').textContent = T('lang')
   $('#howList').innerHTML = T('howList').map(s => `<li>${s}</li>`).join('')

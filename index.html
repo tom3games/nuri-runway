@@ -86,6 +86,10 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
 
 /* ---------- タイトル */
 #vTitle{justify-content:center}
+.tRow{display:flex;gap:10px;align-items:stretch;width:100%}
+.tRow #bStart{flex:1;width:auto;min-width:0}
+.tRow #bHow{flex:none;width:64px;min-height:64px;padding:0;border-radius:50%}
+.tRow #bHow svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 #vTitle .wrap{height:100%}
 .logo{text-align:center;line-height:1}
 .logo .main{font-family:var(--disp);font-size:min(11.5vw,7vh,74px);letter-spacing:.02em;color:#fff;
@@ -256,10 +260,9 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
   #vTitle .heroBox{grid-column:1;grid-row:1/7;height:100%;min-height:0;overflow:hidden}
   #vTitle .logo{grid-column:2;grid-row:2;padding-right:100px}
   #vTitle .mcLine{grid-column:2;grid-row:3}
-  #vTitle .wrap>.btn{grid-column:2}
-  #vTitle #bStart{grid-row:4}
-  #vTitle #bHow{grid-row:5;min-height:42px}
+  #vTitle .tRow{grid-column:2;grid-row:4}
   #vTitle #bStart{min-height:52px}
+  #vTitle .tRow #bHow{width:52px;min-height:52px}
   #vTitle .logo .main{font-size:min(6vw,11vh,56px)}
   #vTitle .logo .sub{margin-top:6px;font-size:13px}
   #vTitle .bubble{font-size:12px}
@@ -289,6 +292,8 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
   #vTitle .logo .sub{margin-top:6px;font-size:13px}
   #vTitle .bubble{font-size:12.5px;padding:8px 12px;line-height:1.5}
   #vTitle .mcLine .mcFace{width:40px;height:40px}
+  .tRow #bHow{width:54px;min-height:54px}
+  #vTitle .wrap{gap:7px}
   .view{padding-top:max(56px,calc(env(safe-area-inset-top) + 50px))}
   .panel{padding:14px}
   .jlist{margin-top:8px}
@@ -320,6 +325,7 @@ html.tm-adlift #result .cm .who{font-size:10px}
 html.tm-adlift #result .cm{padding:2px 8px;align-items:center}
 html.tm-adlift #result .cmts{gap:3px}
 html.tm-adlift #result .btn{min-height:34px}
+@media (max-height:620px) and (max-aspect-ratio:1/1){#vTitle .logo .sub{display:none}}
 </style>
 </head>
 <body>
@@ -343,8 +349,8 @@ html.tm-adlift #result .btn{min-height:34px}
     <h1 class="logo"><span class="main" data-t="title">ぬりぬり<b>ランウェイ</b></span><span class="sub" data-t="sub"></span></h1>
     <div class="heroBox"><canvas id="hero" width="600" height="860"></canvas></div>
     <div class="mcLine"><div class="mcFace" data-face="mc"></div><div class="bubble"><small data-t="storyMc"></small><span data-t="lead"></span></div></div>
-    <button class="btn pink" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span data-t="start"></span></button>
-    <button class="btn ghost" id="bHow" type="button" data-t="how"></button>
+    <div class="tRow"><button class="btn pink" id="bStart" type="button"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg><span data-t="start"></span></button>
+    <button class="btn ghost" id="bHow" type="button" aria-label="遊び方"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9.3a3.1 3.1 0 1 1 4.3 2.8c-.8.4-1.3 1-1.3 1.9M12 18.2h.01"/></svg></button></div>
   </div>
 </main>
 
@@ -433,7 +439,7 @@ html.tm-adlift #result .btn{min-height:34px}
 <script src="sfx.js?v=12"></script>
 <script src="sound.js?v=11"></script>
 <script src="data.js?v=12"></script>
-<script src="game.js?v=12"></script>
+<script src="game.js?v=13"></script>
 <script src="support.js?v=7" data-ja="トマト" data-en="a tomato"></script>
 </body>
 </html>
