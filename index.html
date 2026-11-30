@@ -76,6 +76,12 @@ body.party #stage .crowd{animation:cheer .35s ease-in-out infinite alternate}
 .btn.ghost:active{transform:translateY(2px)}
 .row{display:flex;gap:12px;width:100%}
 .row>.btn{flex:1}
+#rowA{--bh:56px}
+@media (max-height:700px){#rowA{--bh:48px}}
+#rowA #bAgain{min-height:var(--bh)}
+#result .row>.xSq{flex:none;box-sizing:border-box;width:var(--bh);height:var(--bh);min-width:0;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:16px;background:#000;color:#fff;box-shadow:0 5px 0 #3a3a3a}
+#result .row>.xSq::before{display:none}
+#result .row>.xSq svg{width:44%;height:44%;fill:currentColor;stroke:none}
 
 /* 右上の小ボタン */
 #corner{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:50;display:flex;gap:8px}
@@ -393,12 +399,11 @@ html.tm-adlift #result .btn{min-height:34px}
   <div id="totalBox"><div class="t1" data-t="total"></div><div class="t2" id="totalNum">0</div></div>
   <div id="judges" class="off"></div>
   <div id="result" hidden>
-    <button id="bHome" type="button" aria-label="タイトルへ"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
     <div class="wrap">
       <div class="stamp" id="rStamp"></div>
       <div class="resTotal"><span data-t="total"></span><b id="rTotal"></b><span>/ 40</span></div>
       <div class="cmts" id="rCmts"></div>
-      <div class="row" id="rowA"><button class="btn pink" id="bAgain" type="button" data-t="again"></button></div>
+      <div class="row" id="rowA"><button class="btn pink" id="bAgain" type="button" data-t="again"></button><button class="btn xSq" id="bX" type="button" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></button></div>
       <div class="row" id="rowB"><button class="btn gold" id="bNext" type="button" data-t="next"></button></div>
     </div>
   </div>
@@ -441,7 +446,7 @@ html.tm-adlift #result .btn{min-height:34px}
 <script src="sfx.js?v=12"></script>
 <script src="sound.js?v=11"></script>
 <script src="data.js?v=12"></script>
-<script src="game.js?v=15"></script>
+<script src="game.js?v=16"></script>
 <script src="support.js?v=7" data-ja="トマト" data-en="a tomato"></script>
 </body>
 </html>

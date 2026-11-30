@@ -282,8 +282,8 @@ function applyLang() {
     if (k === 'title') { el.innerHTML = S.lang === 'ja' ? 'ぬりぬり<b>ランウェイ</b>' : 'Paint <b>Runway</b>'; continue }
     el.textContent = T(k)
   }
-  $('#bHome').setAttribute('aria-label', S.lang === 'ja' ? 'タイトルへ' : 'Title')
   $('#bHow').setAttribute('aria-label', S.lang === 'ja' ? '遊び方' : 'How to play')
+  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
   document.title = T('title')
   $('#langTxt').textContent = T('lang')
   $('#howList').innerHTML = T('howList').map(s => `<li>${s}</li>`).join('')
@@ -764,6 +764,14 @@ function fillResult() {
   $('#rTotal').textContent = R.total
   $('#rCmts').innerHTML = JUDGES.map((j, i) => `<div class="cm">${faceEl(j.id, R.scores[i] >= 6 ? 'ok' : 'bad')}<div><div class="who"><span>${S.lang === 'ja' ? j.ja : j.en}</span><b>${R.scores[i]}</b></div><p>${commentFor(j.id, R.tier, i)}</p></div></div>`).join('')
 }
+// Xでポスト
+const PUBLIC_URL = 'https://tom3games.com/play/nuri-runway/'
+function xPost() {
+  const R = S.result, tier = TIERS.find(t => t.id === R.tier), ja = S.lang === 'ja'
+  const text = ja ? `お題「${themeName(S.theme)}」で${T('title')}\n${R.total}/${MAX_SCORE}点「${tier.ja}」` : `Theme "${themeName(S.theme)}" in ${T('title')}\n${R.total}/${MAX_SCORE} "${tier.en}"`
+  return { text, url: PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(PUBLIC_URL)}` }
+}
+function openX() { if (!S.result) return; window.open(xPost().href, '_blank', 'noopener') }
 // 結果を1枚の画像に
 async function saveImage() {
   const R = S.result, tier = TIERS.find(t => t.id === R.tier)
@@ -844,8 +852,8 @@ function boot() {
   on('#bGoAnyway', () => { $('#blankDlg').hidden = true; startShow() })
   on('#bSkip', skipShow)
   on('#bAgain', () => { Snd.sfx('tap'); startPaint(true) })
+  on('#bX', () => { Snd.sfx('tap'); openX() })
   on('#bNext', () => { Snd.sfx('tap'); rollTheme(); go('vTheme'); showTheme(true) })
-  on('#bHome', () => { Snd.sfx('tap'); go('vTitle') })
   on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('nr.lang', S.lang) } catch (e) {} applyLang(); if (!$('#tut').hidden) drawTut() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.muted; try { localStorage.setItem('nr.mute', Snd.muted ? '1' : '0') } catch (e) {} })
   window.addEventListener('resize', () => { layoutPaint(); if (!$('#vShow').hidden) resizeShow() })
