@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 const ROOT = import.meta.dirname
 mkdirSync(ROOT + '/shots', { recursive: true })
-const PORT = 5321
+const PORT = Number(process.env.VPORT || 5321)
 const server = spawn(process.execPath, ['server.mjs'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT) } })
 await new Promise(r => setTimeout(r, 400))
 const URL0 = `http://localhost:${PORT}/`
@@ -271,8 +271,8 @@ await t('通しでエラーが出ていない', async () => { expect(p.errs.leng
 
 // ---------- 英語
 await t('英語に切り替えると文言・お題・審査員が英語になる', async () => {
-  await p.click('#bLang'); const r = await p.evaluate(() => ({ run: document.querySelector('#bRunway').textContent, th: document.querySelector('#pTheme').textContent, pt: document.querySelector('.pt[data-part="hair"]').textContent }))
-  expect(r.run.includes('runway') && /[A-Za-z]/.test(r.th) && r.pt.startsWith('Hair'), JSON.stringify(r)); await p.click('#bLang'); return r
+  await p.click('#bLang'); await p.click('#langMenu [data-l="en"]'); const r = await p.evaluate(() => ({ run: document.querySelector('#bRunway').textContent, th: document.querySelector('#pTheme').textContent, pt: document.querySelector('.pt[data-part="hair"]').textContent }))
+  expect(r.run.includes('runway') && /[A-Za-z]/.test(r.th) && r.pt.startsWith('Hair'), JSON.stringify(r)); await p.click('#bLang'); await p.click('#langMenu [data-l="ja"]'); return r
 })
 await p.close()
 
@@ -310,9 +310,11 @@ const fit = q => q.evaluate(() => {
   return { H, over: over.slice(0, 6) }
 })
 const fb = await chromium.launch(MUTE_LAUNCH)
-for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'big'], [844, 390, 'land'], [667, 375, 'land-se'], [768, 1024, 'tab'], [1440, 900, 'pc']]) {
-  const q = await open(fb, { viewport: { width: w, height: h } })
-  const chk = async (view) => { const r = await fit(q); await q.screenshot({ path: `${ROOT}/shots/40-fit-${name}-${view}.png` }); return r }
+async function fitWalk(br, w, h, name, lg, extra = {}) {
+  const q = await open(br, { viewport: { width: w, height: h }, ...extra })
+  if (lg) await q.evaluate(l => nr.setLang(l), lg)
+  const seen = []
+  const chk = async (view) => { const r = await fit(q); if (lg) seen.push(await q.evaluate(() => [...document.querySelectorAll('main:not([hidden]),section:not([hidden]),.panel')].map(e => e.innerText).join(' ') + ' ' + document.querySelector('#bLang').textContent)); await q.screenshot({ path: `${ROOT}/shots/40-fit-${name}-${view}.png` }); return r }
   const res = {}
   res.title = await chk('title')
   await q.click('#bHow'); res.how = await chk('how'); await q.click('#bHowBack')
@@ -320,8 +322,30 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   await q.click('#bThemeGo'); await q.waitForTimeout(200); res.paint = await chk('paint')
   await q.evaluate(() => { nr.bucket('top', 4); nr.dbg.pause(true); nr.startShow(); nr.dbg.step(60 * 17); nr.dbg.render() }); await q.waitForTimeout(600); res.result = await chk('result')
   for (const [v, r] of Object.entries(res)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, JSON.stringify(r)) })
+  if (lg === 'ko') await t(`${name}: 韓国語の全画面にかな・漢字・「」が残らない（タイトル・遊び方・お題・ぬり・結果）`, async () => {
+    seen.push(await q.evaluate(() => { let u = ''; const o = window.open; window.open = x => { u = x }; document.querySelector('#bX') && document.querySelector('#bX').click(); window.open = o; return decodeURIComponent(u).replace(/&url=.*/, '') + ' ' + ((document.querySelector('#tmSupport') || {}).textContent || '') }))
+    const bad = seen.filter(x => /[ぁ-んァ-ヶ一-龠「」]/.test(x)).map(x => x.match(/.{0,20}[ぁ-んァ-ヶ一-龠「」].{0,20}/)[0]); expect(!bad.length && /[가-힣]/.test(seen.join('')), bad.join(' / '))
+  })
+  await t(`${name}: エラーなし（全画面）`, async () => { expect(!q.errs.length, q.errs.join('|')) })
   await q.close()
 }
+for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932, 'big'], [844, 390, 'land'], [667, 375, 'land-se'], [768, 1024, 'tab'], [1440, 900, 'pc']]) await fitWalk(fb, w, h, name)
+await fitWalk(fb, 360, 640, 'ko-small', 'ko')
+await t('韓国語: 審査員のコメント・観客の声・特別コメント・UI がそろう（辞書の抜けなし）', async () => {
+  const q = await open(fb); const r = await q.evaluate(() => { const bad = [], JP = /[ぁ-んァ-ヶ一-龠「」]/; for (const k in STR.ja) if (!(k in STR.ko)) bad.push('STR ' + k); if (JP.test(JSON.stringify(STR.ko))) bad.push('STR kana ' + JSON.stringify(STR.ko).match(/.{0,15}[ぁ-んァ-ヶ一-龠「」].{0,15}/)[0]); for (const o of [...PALETTE, ...THEMES, ...JUDGES, ...TIERS, ...Object.values(SPECIAL)]) for (const k of ['ja', 'kja', 'rja']) if (typeof o[k] === 'string' && !(o[k] in window.NRKO)) bad.push(o[k]); for (const g of [COMMENTS, SHOUTS]) { const w = o => { if (!o || typeof o !== 'object') return; if (o.ja && !o.ko) bad.push('no ko'); for (const k in o) if (k !== 'ko') w(o[k]) }; w(g) } return bad }); await q.close()
+  expect(!r.length, r.join(' / '))
+})
+await t('韓国語: ?lang=ko と韓国語の端末は韓国語で開く・言語ボタンで3つから選べる・外を押すと閉じる', async () => {
+  const c1 = await fb.newContext({ locale: 'ko-KR' }); await muteContext(c1); const a = await c1.newPage(); await a.goto(URL0); await a.waitForTimeout(1500)
+  const k1 = await a.evaluate(() => [document.documentElement.lang, document.querySelector('#bStart').textContent, document.querySelector('#bLang').textContent]); await c1.close()
+  const c2 = await fb.newContext({ locale: 'ja-JP' }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForTimeout(1500)
+  const k2 = await b.evaluate(() => document.documentElement.lang)
+  const seq = []; for (const l of ['ja', 'en', 'ko']) { await b.click('#bLang'); const open = await b.evaluate(() => !document.querySelector('#langMenu').hidden); await b.click(`#langMenu [data-l="${l}"]`); seq.push(await b.evaluate(() => document.documentElement.lang) + (open ? '' : '-menu-not-open')) }
+  await b.click('#bLang'); await b.click('#bStart'); const closed = await b.evaluate(() => [document.querySelector('#langMenu').hidden, nr.S.view]); if (!closed[0] || closed[1] !== 'title' && closed[1] !== 'vTitle') seq.push('outside-tap:' + closed)
+  await b.click('#bLang'); await b.waitForTimeout(100); await b.screenshot({ path: ROOT + '/shots/v-langmenu.png' })
+  await c2.close()
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[1]) && k1[2] === '한국' && k2 === 'ko' && seq.join() === 'ja,en,ko', JSON.stringify({ k1, k2, seq })); return { k1, seq }
+})
 await fb.close()
 
 // ---------- WebKit（iPhone 相当）でタッチの通し
@@ -346,6 +370,7 @@ await t('WebKit: 2本指で動かしても拡大されない（タッチの既�
   })
   expect(r.prevented && r.scale === 1, JSON.stringify(r)); return r
 })
+await fitWalk(wb, 390, 844, 'webkit-ko', 'ko', { isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
 await t('WebKit: エラーなし', async () => { expect(wp.errs.length === 0, wp.errs.join('|')) })
 // ページを離れた時に音を止める（2026-11-11 練り消し: 横丁に戻っても iPhone で BGM が鳴り続けた）。音は鳴らさない（mute.mjs）
 {

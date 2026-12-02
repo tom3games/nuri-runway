@@ -17,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='14' r='9' fill='%23ff4f9a'/%3E%3Cpath d='M18 26h28l-4 20H22z' fill='%23f5c84c'/%3E%3Cpath d='M22 46h20l-2 14h-6l-2-10-2 10h-6z' fill='%235b3df5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Dela+Gothic+One&family=Gothic+A1:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -334,6 +334,18 @@ html.tm-adlift #result .btn{min-height:34px}
 @media (max-height:620px) and (max-aspect-ratio:1/1){#vTitle .logo .sub{display:none}}
 /* X のアプリの中など背の低い画面: マネキンの絵と司会の吹き出しを小さくして、スタート画面の広告の場所を空ける */
 @media (max-height:600px) and (max-aspect-ratio:1/1){#vTitle .wrap{gap:6px}#vTitle .heroBox{min-height:46px}#vTitle .bubble{padding:4px 10px;line-height:1.35}#vTitle .bubble small{display:none}#vTitle .mcLine .mcFace{width:34px;height:34px}#vTitle #bStart{min-height:48px}.tRow #bHow{width:48px;min-height:48px}}
+/* 言語は押すと3つから選ぶ（2026-12-02 本人「3つから選べる形に」）。ボタンには地球と今の言語と ▾ */
+#bLang:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;width:auto!important;min-width:44px;padding-left:8px!important;padding-right:8px!important}
+#bLang::after{content:'';display:inline-block;margin-left:5px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8;vertical-align:middle}
+#langMenu{position:fixed;top:56px;right:8px;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(16,16,18,.96);border:1px solid rgba(255,255,255,.25);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#langMenu[hidden]{display:none!important}
+#langMenu button{height:44px;margin:0;padding:0 16px;text-align:left;font-weight:700;font-size:15px;line-height:1;color:#f4f4f2;background:none;border:0;border-radius:0;box-shadow:none;font-family:'Zen Kaku Gothic New','Gothic A1','Hiragino Sans','Apple SD Gothic Neo',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#langMenu button+button{border-top:1px solid rgba(255,255,255,.12)}
+#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.14)}
+#langMenu button[aria-checked="true"]::before{content:'';display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:currentColor}
+/* 韓国語: 日本語のフォントにハングルが無いので、韓国語のフォントを先に（2026-12-02） */
+:root:lang(ko){--disp:'Dela Gothic One','Black Han Sans','Apple SD Gothic Neo',sans-serif}
+html:lang(ko),html:lang(ko) body{font-family:'Zen Maru Gothic','Gothic A1','Apple SD Gothic Neo','Malgun Gothic',sans-serif;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -345,7 +357,7 @@ html.tm-adlift #result .btn{min-height:34px}
 </div>
 
 <div id="corner">
-  <button id="bLang" type="button" aria-label="Language"><span id="langTxt">EN</span></button>
+  <button id="bLang" type="button" aria-label="Language" aria-haspopup="true" aria-expanded="false"><span id="langTxt">EN</span></button>
   <button id="bMute" type="button" aria-label="Sound">
     <svg id="icOn" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>
     <svg id="icOff" viewBox="0 0 24 24" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -419,6 +431,7 @@ html.tm-adlift #result .btn{min-height:34px}
 <div class="modal" id="tut" hidden><div class="box"><div class="step" id="tutStep"></div><h3 id="tutT"></h3><p id="tutP"></p><button class="btn pink" id="bTut" type="button"></button></div></div>
 <div class="modal" id="blankDlg" hidden><div class="box"><h3 data-t="confirmBlankT"></h3><p data-t="confirmBlank"></p><button class="btn pink" id="bKeep" type="button" data-t="keep"></button><button class="btn ghost" id="bGoAnyway" type="button" data-t="goAnyway"></button></div></div>
 
+<div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="en">English</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
 <script>
 // ブラウザの拡大を止める（ピンチ・ダブルタップ・トラックパッドのピンチ・Ctrl+ホイール/キー）。iOS は user-scalable=no を無視するので JS でも止める
 (function(){
@@ -445,8 +458,9 @@ html.tm-adlift #result .btn{min-height:34px}
 </script>
 <script src="sfx.js?v=12"></script>
 <script src="sound.js?v=11"></script>
-<script src="data.js?v=12"></script>
-<script src="game.js?v=16"></script>
-<script src="support.js?v=7" data-ja="トマト" data-en="a tomato"></script>
+<script src="data.js?v=17"></script>
+<script src="ko.js?v=17"></script>
+<script src="game.js?v=17"></script>
+<script src="support.js?v=17" data-ja="トマト" data-en="a tomato" data-ko="토마토"></script>
 </body>
 </html>

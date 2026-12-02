@@ -17,7 +17,23 @@ const S = {
 }
 const T = k => { const v = STR[S.lang][k]; return v === undefined ? STR.ja[k] : v }
 const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '')
-const themeName = th => S.lang === 'ja' ? th.ja : th.en
+// 韓国語（2026-12-02）: ko.js の辞書（日本語の文がキー）。訳が無い文は英語で出す
+const LANGS = ['ja', 'en', 'ko'], LANG_LABEL = { ja: 'JA', en: 'EN', ko: '한국' }
+const KO = j => window.NRKO[j]
+const tr = (o, j = 'ja', e = 'en') => S.lang === 'ko' ? (KO(o[j]) ?? o[e]) : S.lang === 'ja' ? o[j] : o[e]
+const S3 = (ja, en, ko) => S.lang === 'ja' ? ja : S.lang === 'ko' ? ko : en
+const themeName = th => tr(th)
+// 言語: ボタンで3つの一覧を開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;flex:none;vertical-align:middle"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>'
+function langMenu(open) { const m = document.getElementById('langMenu'), b = document.getElementById('bLang'); if (open) { const r = b.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + 'px'; m.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px' } m.hidden = !open; b.setAttribute('aria-expanded', String(open)) }
+function langButton() { document.getElementById('bLang').innerHTML = LANG_ICON + LANG_LABEL[S.lang]; document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === S.lang))) }
+function bindLangMenu(pick) {
+  document.getElementById('bLang').addEventListener('click', e => { e.stopPropagation(); langMenu(document.getElementById('langMenu').hidden) })
+  document.querySelectorAll('#langMenu [data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); langMenu(false); pick(b.dataset.l) }))
+  const shut = e => { const m = document.getElementById('langMenu'); if (m.hidden || e.target.closest('#langMenu,#bLang')) return; if (e.type === 'click') langMenu(false); e.preventDefault(); e.stopPropagation() }
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click']) document.addEventListener(ev, shut, { capture: true, passive: false })
+}
+
 
 // ---------- マネキンの形（設計座標 300x560）
 const MW = 300, MH = 560
@@ -279,15 +295,15 @@ function applyLang() {
   document.documentElement.lang = S.lang
   for (const el of $$('[data-t]')) {
     const k = el.dataset.t
-    if (k === 'title') { el.innerHTML = S.lang === 'ja' ? 'ぬりぬり<b>ランウェイ</b>' : 'Paint <b>Runway</b>'; continue }
+    if (k === 'title') { el.innerHTML = S3('ぬりぬり<b>ランウェイ</b>', 'Paint <b>Runway</b>', '칠칠 <b>런웨이</b>'); continue }
     el.textContent = T(k)
   }
-  $('#bHow').setAttribute('aria-label', S.lang === 'ja' ? '遊び方' : 'How to play')
-  $('#bX').setAttribute('aria-label', S.lang === 'ja' ? 'Xでポスト' : 'Post on X')
+  $('#bHow').setAttribute('aria-label', S3('遊び方', 'How to play', '게임 방법'))
+  $('#bX').setAttribute('aria-label', S3('Xでポスト', 'Post on X', 'X에 게시'))
   document.title = T('title')
-  $('#langTxt').textContent = T('lang')
+  langButton()
   $('#howList').innerHTML = T('howList').map(s => `<li>${s}</li>`).join('')
-  $('#jList').innerHTML = JUDGES.map(j => `<div>${faceEl(j.id)}${S.lang === 'ja' ? j.ja : j.en}<small>${S.lang === 'ja' ? j.rja : j.ren}</small></div>`).join('')
+  $('#jList').innerHTML = JUDGES.map(j => `<div>${faceEl(j.id)}${tr(j)}<small>${tr(j, 'rja', 'ren')}</small></div>`).join('')
   buildPaintUI()
   if (S.theme) showTheme(false)
   if (S.result && !$('#result').hidden) fillResult()
@@ -300,9 +316,9 @@ function rollTheme() {
 }
 function showTheme(anim) {
   const th = S.theme
-  const set = t => { $('#thName').textContent = themeName(t); $('#thKw').textContent = S.lang === 'ja' ? t.kja : t.ken }
-  $('#thMc').textContent = S.lang === 'ja' ? `今日のショーのお題は「${th.ja}」。マネキンくんに着せる服を、ぬって作ってあげて！` : `Tonight's theme is "${th.en}". Paint an outfit for Mannequin-kun!`
-  $('#pTheme').textContent = themeName(th); $('#pKw').textContent = S.lang === 'ja' ? th.kja : th.ken
+  const set = t => { $('#thName').textContent = themeName(t); $('#thKw').textContent = tr(t, 'kja', 'ken') }
+  $('#thMc').textContent = S3(`今日のショーのお題は「${th.ja}」。マネキンくんに着せる服を、ぬって作ってあげて！`, `Tonight's theme is "${th.en}". Paint an outfit for Mannequin-kun!`, `오늘 쇼의 테마는 “${themeName(th)}”. 마네킹 군이 입을 옷을 칠해서 만들어 줘!`)
+  $('#pTheme').textContent = themeName(th); $('#pKw').textContent = tr(th, 'kja', 'ken')
   if (!anim) { set(th); return }
   const card = $('#themeCard'); card.classList.add('spin'); $('#bThemeGo').disabled = true; let k = 0
   const iv = setInterval(() => { set(pick(THEMES)); Snd.sfx('tap', 0.5); if (++k > 12) { clearInterval(iv); card.classList.remove('spin'); set(th); Snd.sfx('ding', 9); $('#bThemeGo').disabled = false } }, 80)
@@ -325,7 +341,7 @@ function buildPaintUI() {
     PART_ORDER_UI.map(id => `<button class="pt" type="button" data-part="${id}">${T('parts')[id]}<div class="bar"><i></i></div></button>`).join('')
   setActivePart(activePart)
   $('#toolRow').innerHTML = Object.keys(TOOL_ICONS).map(k => `<button class="tool${S.tool === k ? ' on' : ''}" type="button" data-tool="${k}" aria-label="${T('tools')[k]}"><svg viewBox="0 0 24 24">${TOOL_ICONS[k]}</svg><span>${T('tools')[k]}</span></button>`).join('')
-  $('#pal').innerHTML = PALETTE.map((p, i) => `<button class="sw${S.color === i ? ' on' : ''}" type="button" data-color="${i}" style="background:${p.c}" aria-label="${S.lang === 'ja' ? p.ja : p.en}"></button>`).join('')
+  $('#pal').innerHTML = PALETTE.map((p, i) => `<button class="sw${S.color === i ? ' on' : ''}" type="button" data-color="${i}" style="background:${p.c}" aria-label="${tr(p)}"></button>`).join('')
   buildSub(); updateParts()
 }
 function openPop(id) {
@@ -342,7 +358,7 @@ function buildSub() {
   syncTbar()
   const row = $('#subRow')
   if (S.tool === 'stamp') row.innerHTML = Object.keys(STAMP_ICONS).map(k => `<button class="tool${S.stamp === k ? ' on' : ''}" type="button" data-stamp="${k}" aria-label="${T('stamps')[k]}"><svg viewBox="0 0 24 24">${STAMP_ICONS[k]}</svg><span>${T('stamps')[k]}</span></button>`).join('')
-  else if (S.tool === 'bucket') row.innerHTML = `<button class="tool on" type="button" disabled style="opacity:1;background:transparent;color:inherit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="${PALETTE[S.color].c}" stroke="#fff"/></svg><span>${S.lang === 'ja' ? PALETTE[S.color].ja : PALETTE[S.color].en}</span></button>`
+  else if (S.tool === 'bucket') row.innerHTML = `<button class="tool on" type="button" disabled style="opacity:1;background:transparent;color:inherit"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="${PALETTE[S.color].c}" stroke="#fff"/></svg><span>${tr(PALETTE[S.color])}</span></button>`
   else row.innerHTML = SIZES.map((s, i) => `<button class="tool${S.size === i ? ' on' : ''}" type="button" data-size="${i}" aria-label="${T('sizes')[i]}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="${[2.2, 4.5, 8][i]}" fill="currentColor" stroke="none"/></svg><span>${T('sizes')[i]}</span></button>`).join('')
 }
 let activePart = null
@@ -425,7 +441,7 @@ function renderPaint(t) {
     x.setTransform(1, 0, 0, 1, 0, 0); const b = S.pan[1].f, dpr = W / $('#paint').clientWidth
     x.strokeStyle = 'rgba(91,61,245,.55)'; x.lineWidth = 3 * dpr; x.beginPath()
     if (b.x > 0) { x.moveTo(b.x * W, 0); x.lineTo(b.x * W, H) } else { x.moveTo(0, b.y * H); x.lineTo(W, b.y * H) } x.stroke()
-    x.font = `900 ${12 * dpr}px 'Zen Maru Gothic',sans-serif`; x.textBaseline = 'top'
+    x.font = `900 ${12 * dpr}px 'Zen Maru Gothic','Gothic A1',sans-serif`; x.textBaseline = 'top'
     S.pan.forEach((p, i) => { const s = T('side')[i ? 'r' : 'l'], tx = p.f.x * W + 8 * dpr, ty = p.f.y * H + 8 * dpr, tw = x.measureText(s).width + 12 * dpr
       x.fillStyle = '#ff4f9a'; roundRect(x, tx, ty, tw, 20 * dpr, 10 * dpr); x.fill(); x.fillStyle = '#fff'; x.fillText(s, tx + 6 * dpr, ty + 4 * dpr) })
   }
@@ -527,7 +543,7 @@ function startShow() {
   Object.assign(SH, { turnT: undefined, flashes: [], t: 0, events: [], parts: [], proj: [], texts: [], splats: [], roses: [], expr: 'smug', z: 0, shake: 0, flash: 0, walking: false, turn: 0, gold: 0, fireworks: [], tier: null, finished: false })
   buildAudience()
   $('#result').hidden = true; $('#judges').classList.add('off'); $('#totalBox').classList.remove('on'); $('#mc').style.opacity = 1; $('#bSkip').hidden = false
-  $('#judges').innerHTML = JUDGES.map((j, i) => `<div class="jc" data-j="${i}">${faceEl(j.id)}<div class="nm">${S.lang === 'ja' ? j.ja : j.en}</div><div class="sc hidden"><span>?</span></div></div>`).join('')
+  $('#judges').innerHTML = JUDGES.map((j, i) => `<div class="jc" data-j="${i}">${faceEl(j.id)}<div class="nm">${tr(j)}</div><div class="sc hidden"><span>?</span></div></div>`).join('')
   $('#mcTxt').textContent = T('mc0')
   go('vShow')
   const R = S.result, ev = (t, fn) => SH.events.push({ t, fn, done: false })
@@ -652,8 +668,8 @@ function renderShow() {
   x.fillStyle = sg; x.globalAlpha = 0.9; roundRect(x, sx, sy, sw, shh, 10); x.fill(); x.globalAlpha = 1
   x.fillStyle = 'rgba(0,0,0,.18)'; for (let yy = sy; yy < sy + shh; yy += 4) x.fillRect(sx, yy, sw, 1.5)
   x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'
-  x.font = `900 ${Math.round(shh * 0.2)}px 'Zen Maru Gothic',sans-serif`; x.fillText('NURI NURI COLLECTION', g.vx, sy + shh * 0.28)
-  x.font = `${Math.round(shh * 0.36)}px 'Dela Gothic One',sans-serif`; fitText(x, themeName(S.theme), g.vx, sy + shh * 0.66, sw - 30)
+  x.font = `900 ${Math.round(shh * 0.2)}px 'Zen Maru Gothic','Gothic A1',sans-serif`; x.fillText('NURI NURI COLLECTION', g.vx, sy + shh * 0.28)
+  x.font = `${Math.round(shh * 0.36)}px 'Dela Gothic One','Black Han Sans',sans-serif`; fitText(x, themeName(S.theme), g.vx, sy + shh * 0.66, sw - 30)
   }
   // ライト
   for (const k of [-1, 1]) {
@@ -701,7 +717,7 @@ function renderShow() {
   x.globalAlpha = 1
   for (const f of SH.flashes || []) { const p = audPos(f.a); const r = 30 * p.s; const fg = x.createRadialGradient(p.x, p.y - 50 * p.s, 0, p.x, p.y - 50 * p.s, r * 2); fg.addColorStop(0, 'rgba(255,255,255,.95)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = fg; x.fillRect(p.x - r * 2, p.y - 50 * p.s - r * 2, r * 4, r * 4) }
   for (const t of SH.texts) {
-    x.globalAlpha = clamp(t.life, 0, 1); x.font = `900 ${Math.round(clamp(W * 0.04, 15, 24))}px 'Zen Maru Gothic',sans-serif`
+    x.globalAlpha = clamp(t.life, 0, 1); x.font = `900 ${Math.round(clamp(W * 0.04, 15, 24))}px 'Zen Maru Gothic','Gothic A1',sans-serif`
     const w = x.measureText(t.s).width + 18, hh = 30
     x.fillStyle = t.bad ? '#2a0a0a' : '#fff'; roundRect(x, t.x - w / 2, t.y - hh / 2, w, hh, 15); x.fill()
     x.fillStyle = t.bad ? '#ff6a4a' : '#c0186a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t.s, t.x, t.y + 1)
@@ -752,7 +768,7 @@ function drawRose(x, px, py, s, rot) {
 // ---------- 結果
 function commentFor(jid, tier, i) {
   const R = S.result
-  if (i === 0 && R.special) return SPECIAL[R.special][S.lang]
+  if (i === 0 && R.special) return tr(SPECIAL[R.special])
   // コメントはその審査員自身の点で選ぶ（合計が低くても10点を付けた審査員はほめる）
   const sc = R.scores[i], own = sc <= 2 ? 'disaster' : sc <= 4 ? 'boo' : sc <= 6 ? 'meh' : sc <= 8 ? 'great' : 'legend'
   const list = COMMENTS[jid][own][S.lang], idx = (R.total + i * 3) % list.length
@@ -760,15 +776,15 @@ function commentFor(jid, tier, i) {
 }
 function fillResult() {
   const R = S.result, tier = TIERS.find(t => t.id === R.tier)
-  const st = $('#rStamp'); st.className = 'stamp ' + R.tier; st.textContent = S.lang === 'ja' ? tier.ja : tier.en
+  const st = $('#rStamp'); st.className = 'stamp ' + R.tier; st.textContent = tr(tier)
   $('#rTotal').textContent = R.total
-  $('#rCmts').innerHTML = JUDGES.map((j, i) => `<div class="cm">${faceEl(j.id, R.scores[i] >= 6 ? 'ok' : 'bad')}<div><div class="who"><span>${S.lang === 'ja' ? j.ja : j.en}</span><b>${R.scores[i]}</b></div><p>${commentFor(j.id, R.tier, i)}</p></div></div>`).join('')
+  $('#rCmts').innerHTML = JUDGES.map((j, i) => `<div class="cm">${faceEl(j.id, R.scores[i] >= 6 ? 'ok' : 'bad')}<div><div class="who"><span>${tr(j)}</span><b>${R.scores[i]}</b></div><p>${commentFor(j.id, R.tier, i)}</p></div></div>`).join('')
 }
 // Xでポスト
 const PUBLIC_URL = 'https://tom3games.com/play/nuri-runway/'
 function xPost() {
   const R = S.result, tier = TIERS.find(t => t.id === R.tier), ja = S.lang === 'ja'
-  const text = ja ? `お題「${themeName(S.theme)}」で${T('title')}\n${R.total}/${MAX_SCORE}点「${tier.ja}」` : `Theme "${themeName(S.theme)}" in ${T('title')}\n${R.total}/${MAX_SCORE} "${tier.en}"`
+  const text = S.lang === 'ko' ? `테마 “${themeName(S.theme)}”로 ${T('title')}\n${R.total}/${MAX_SCORE}점 “${tr(tier)}”` : ja ? `お題「${themeName(S.theme)}」で${T('title')}\n${R.total}/${MAX_SCORE}点「${tier.ja}」` : `Theme "${themeName(S.theme)}" in ${T('title')}\n${R.total}/${MAX_SCORE} "${tier.en}"`
   return { text, url: PUBLIC_URL, href: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(PUBLIC_URL)}` }
 }
 function openX() { if (!S.result) return; window.open(xPost().href, '_blank', 'noopener') }
@@ -778,16 +794,16 @@ async function saveImage() {
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d')
   const g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, '#5a1f6e'); g.addColorStop(1, '#1a0b24'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350)
   try { await document.fonts.ready } catch (e) {}
-  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = "64px 'Dela Gothic One',sans-serif"; x.fillText(T('title'), 540, 110)
-  x.font = "900 34px 'Zen Maru Gothic',sans-serif"; x.fillStyle = '#f5c84c'; x.fillText(`${T('themeIs')}: ${themeName(S.theme)}`, 540, 170)
+  x.textAlign = 'center'; x.fillStyle = '#fff'; x.font = "64px 'Dela Gothic One','Black Han Sans',sans-serif"; x.fillText(T('title'), 540, 110)
+  x.font = "900 34px 'Zen Maru Gothic','Gothic A1',sans-serif"; x.fillStyle = '#f5c84c'; x.fillText(`${T('themeIs')}: ${themeName(S.theme)}`, 540, 170)
   x.save(); x.translate(540 - 150 * 1.75, 210); x.scale(1.75, 1.75); x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(150, 532, 90, 12, 0, 0, 7); x.fill()
   drawModel(x, S.outfit, { expr: TIER_EXPR[R.tier], t: 0.3, splats: SH.splats }); x.restore()
   x.save(); x.translate(820, 330); x.rotate(-0.14); x.strokeStyle = x.fillStyle = { disaster: '#ff5a3c', boo: '#ff8a5c', meh: '#c8bcd2', great: '#f5c84c', legend: '#ffffff' }[R.tier]
-  x.lineWidth = 10; x.font = "84px 'Dela Gothic One',sans-serif"; const tw = x.measureText(S.lang === 'ja' ? tier.ja : tier.en).width + 50
-  roundRect(x, -tw / 2, -70, tw, 120, 18); x.stroke(); x.fillText(S.lang === 'ja' ? tier.ja : tier.en, 0, 18); x.restore()
-  x.fillStyle = '#fff'; x.font = "900 40px 'Zen Maru Gothic',sans-serif"; x.fillText(`${T('total')} ${R.total} / ${MAX_SCORE}`, 540, 1225)
-  x.font = "900 24px 'Zen Maru Gothic',sans-serif"; x.fillStyle = '#d9c3e0'
-  x.fillText(JUDGES.map((j, i) => `${S.lang === 'ja' ? j.ja.split(' ').pop() : j.en.split(' ').pop()} ${R.scores[i]}`).join('   '), 540, 1275)
+  x.lineWidth = 10; x.font = "84px 'Dela Gothic One','Black Han Sans',sans-serif"; const tw = x.measureText(tr(tier)).width + 50
+  roundRect(x, -tw / 2, -70, tw, 120, 18); x.stroke(); x.fillText(tr(tier), 0, 18); x.restore()
+  x.fillStyle = '#fff'; x.font = "900 40px 'Zen Maru Gothic','Gothic A1',sans-serif"; x.fillText(`${T('total')} ${R.total} / ${MAX_SCORE}`, 540, 1225)
+  x.font = "900 24px 'Zen Maru Gothic','Gothic A1',sans-serif"; x.fillStyle = '#d9c3e0'
+  x.fillText(JUDGES.map((j, i) => `${tr(j).split(' ').pop()} ${R.scores[i]}`).join('   '), 540, 1275)
   x.fillText('tom3games.github.io/nuri-runway', 540, 1322)
   const blob = await new Promise(r => c.toBlob(r, 'image/png'))
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'nuri-runway.png'; a.click()
@@ -835,7 +851,7 @@ function loop() {
 
 // ---------- 起動
 function boot() {
-  try { const l = localStorage.getItem('nr.lang'); S.lang = l || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en') } catch (e) { S.lang = (navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en' }
+  { const dev = (n => n.startsWith('ja') ? 'ja' : n.startsWith('ko') ? 'ko' : 'en')(navigator.language || 'ja'), q = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2); try { const l = localStorage.getItem('nr.lang'); S.lang = LANGS.includes(q) ? q : LANGS.includes(l) ? l : dev } catch (e) { S.lang = LANGS.includes(q) ? q : dev } }
   try { if (localStorage.getItem('nr.mute') === '1') { Snd.muted = true; $('#icOn').hidden = true; $('#icOff').hidden = false } } catch (e) {}
   for (const el of $$('[data-face]')) el.innerHTML = FACES[el.dataset.face]
   S.outfit = newOutfit()
@@ -854,7 +870,7 @@ function boot() {
   on('#bAgain', () => { Snd.sfx('tap'); startPaint(true) })
   on('#bX', () => { Snd.sfx('tap'); openX() })
   on('#bNext', () => { Snd.sfx('tap'); rollTheme(); go('vTheme'); showTheme(true) })
-  on('#bLang', () => { S.lang = S.lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('nr.lang', S.lang) } catch (e) {} applyLang(); if (!$('#tut').hidden) drawTut() })
+  bindLangMenu(l => { S.lang = l; try { localStorage.setItem('nr.lang', S.lang) } catch (e) {} applyLang(); if (!$('#tut').hidden) drawTut() })
   on('#bMute', () => { Snd.setMute(!Snd.muted); $('#icOn').hidden = Snd.muted; $('#icOff').hidden = !Snd.muted; try { localStorage.setItem('nr.mute', Snd.muted ? '1' : '0') } catch (e) {} })
   window.addEventListener('resize', () => { layoutPaint(); if (!$('#vShow').hidden) resizeShow() })
   document.addEventListener('visibilitychange', () => { lastT = performance.now(); acc = 0 })
@@ -865,6 +881,7 @@ function boot() {
 
 // 検証用の窓口
 window.nr = {
+  setLang: l => { S.lang = l; applyLang() },
   fillResult, modelXf, geom, S, SH, PARTS, THEMES, analyze, scoreFrom, seedOf, coverage, partAt, startShow, skipShow, saveImage, Snd,
   bucket: (id, c) => { pushUndo([id]); bucket(id, c); S.buckets++; updateParts(); paintDirty = true },
   stroke: (pts, opt = {}) => { Object.assign(S, opt); if (!strokeBegin(...pts[0])) return false; for (const p of pts.slice(1)) strokeMove(...p); strokeEnd(); return true },
